@@ -1,0 +1,106 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Owner Dashboard - Field Visits</title>
+<link rel="stylesheet" href="style.css" />
+
+<header>
+  <h1>Owner Dashboard</h1>
+  <a href="index.html">Field App</a>
+</header>
+
+<main>
+  <div class="filters">
+    <input type="date" id="fromDate" />
+    <input type="date" id="toDate" />
+    <select id="areaFilter"><option value="">All areas</option></select>
+    <button class="btn btn-secondary" id="applyFilters" style="flex:none; padding:8px 14px;">Apply</button>
+    <button class="btn btn-secondary" id="clearFilters" style="flex:none; padding:8px 14px;">Clear</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Area</th>
+          <th>Hotel</th>
+          <th>Status</th>
+          <th>Distance</th>
+          <th>Photo</th>
+        </tr>
+      </thead>
+      <tbody id="visitRows"><tr><td colspan="7">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="lightbox" id="lightbox">
+  <img id="lightboxImg" src="" />
+</div>
+
+<script>
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function loadAreas() {
+  const areas = await fetch('/api/areas').then(r => r.json());
+  const sel = document.getElementById('areaFilter');
+  for (const a of areas) {
+    const opt = document.createElement('option');
+    opt.value = a.area;
+    opt.textContent = a.area;
+    sel.appendChild(opt);
+  }
+}
+
+async function loadVisits() {
+  const from = document.getElementById('fromDate').value;
+  const to = document.getElementById('toDate').value;
+  const area = document.getElementById('areaFilter').value;
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  if (area) params.set('area', area);
+
+  const rows = await fetch('/api/visits?' + params.toString()).then(r => r.json());
+  const tbody = document.getElementById('visitRows');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No visits recorded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(v => `
+    <tr>
+      <td>${esc(v.visit_date)}</td>
+      <td>${esc(v.visit_time)}</td>
+      <td>${esc(v.area)}</td>
+      <td>${esc(v.hotel_name)}</td>
+      <td><span class="badge ${v.status === 'Verified' ? 'verified' : 'flagged'}">${esc(v.status)}</span></td>
+      <td>${Math.round(v.distance_m)}m</td>
+      <td><img class="thumb" src="${v.photo_path}" data-full="${v.photo_path}" /></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('.thumb').forEach(img => {
+    img.addEventListener('click', () => {
+      document.getElementById('lightboxImg').src = img.dataset.full;
+      document.getElementById('lightbox').classList.add('open');
+    });
+  });
+}
+
+document.getElementById('applyFilters').addEventListener('click', loadVisits);
+document.getElementById('clearFilters').addEventListener('click', () => {
+  document.getElementById('fromDate').value = '';
+  document.getElementById('toDate').value = '';
+  document.getElementById('areaFilter').value = '';
+  loadVisits();
+});
+document.getElementById('lightbox').addEventListener('click', () => {
+  document.getElementById('lightbox').classList.remove('open');
+});
+
+loadAreas();
+loadVisits();
+</script>

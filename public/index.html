@@ -1,0 +1,235 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Dehradun Field Visits</title>
+<link rel="stylesheet" href="style.css" />
+
+<header>
+  <h1>Field Visits</h1>
+  <a href="dashboard.html">Dashboard</a>
+</header>
+
+<main id="app"></main>
+
+<script>
+const app = document.getElementById('app');
+let currentArea = null;
+let currentHotel = null;
+let capturedFile = null;
+let capturedCoords = null;
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function renderHome() {
+  currentArea = null;
+  app.innerHTML = `
+    <input class="search-box" id="areaSearch" placeholder="Search area..." />
+    <div class="area-grid" id="areaGrid"></div>
+  `;
+  const areas = await fetch('/api/areas').then(r => r.json());
+  const grid = document.getElementById('areaGrid');
+  function draw(filter) {
+    const f = (filter || '').toLowerCase();
+    const filtered = areas.filter(a => a.area.toLowerCase().includes(f));
+    grid.innerHTML = filtered.length
+      ? filtered.map(a => `
+          <button class="area-btn" data-area="${esc(a.area)}">
+            ${esc(a.area)}
+            <span class="count">${a.count} hotel${a.count === 1 ? '' : 's'}</span>
+          </button>
+        `).join('')
+      : `<div class="empty-state">No areas match "${esc(filter)}"</div>`;
+    grid.querySelectorAll('.area-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderHotelList(btn.dataset.area));
+    });
+  }
+  draw('');
+  document.getElementById('areaSearch').addEventListener('input', e => draw(e.target.value));
+}
+
+const selectedForRoute = new Map(); // id -> {lat, lng, name}
+const MAX_ROUTE_STOPS = 10; // Google Maps web directions cap (origin + up to 9 waypoints/destination)
+
+async function renderHotelList(area) {
+  currentArea = area;
+  selectedForRoute.clear();
+  app.innerHTML = `
+    <button class="back-btn" id="backBtn">&larr; Back to areas</button>
+    <h2>${esc(area)}</h2>
+    <div id="hotelList">Loading...</div>
+    <div id="routeBar" style="display:none;"></div>
+  `;
+  document.getElementById('backBtn').addEventListener('click', renderHome);
+  const hotels = await fetch('/api/hotels?area=' + encodeURIComponent(area)).then(r => r.json());
+  const list = document.getElementById('hotelList');
+  if (!hotels.length) {
+    list.innerHTML = `<div class="empty-state">No hotels in this area yet.</div>`;
+    return;
+  }
+  list.innerHTML = `
+    <div class="select-hint">Tick hotels to plan a multi-stop route</div>
+    ${hotels.map(h => `
+    <div class="hotel-card">
+      <label class="select-row">
+        <input type="checkbox" class="select-check" data-id="${esc(h.id)}" data-lat="${h.lat}" data-lng="${h.lng}" data-name="${esc(h.name)}" />
+        <span class="badge ${h.status === 'Visited' ? 'visited' : 'pending'}">${h.status}</span>
+      </label>
+      <h3>${esc(h.name)}</h3>
+      <div class="address">${esc(h.address)}</div>
+      <div class="meta-row">
+        ${h.homestay ? '<span class="tag tag-homestay">Homestay</span>' : ''}
+        ${h.star ? `<span class="tag tag-star">${esc(h.star)}-star</span>` : ''}
+        ${h.price ? `<span class="tag tag-price">~₹${Number(h.price).toLocaleString('en-IN')}/night</span>` : ''}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" data-nav="${h.lat},${h.lng}">Navigate</button>
+        <button class="btn btn-primary" data-visit="${esc(h.id)}">Mark Visited</button>
+      </div>
+    </div>
+  `).join('')}`;
+  list.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${btn.dataset.nav}`, '_blank');
+    });
+  });
+  list.querySelectorAll('[data-visit]').forEach(btn => {
+    btn.addEventListener('click', () => renderCapture(btn.dataset.visit, hotels));
+  });
+  list.querySelectorAll('.select-check').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) {
+        if (selectedForRoute.size >= MAX_ROUTE_STOPS) {
+          cb.checked = false;
+          alert(`Google Maps routes support at most ${MAX_ROUTE_STOPS} stops. Deselect one first.`);
+          return;
+        }
+        selectedForRoute.set(cb.dataset.id, { lat: cb.dataset.lat, lng: cb.dataset.lng, name: cb.dataset.name });
+      } else {
+        selectedForRoute.delete(cb.dataset.id);
+      }
+      renderRouteBar();
+    });
+  });
+  renderRouteBar();
+}
+
+function renderRouteBar() {
+  const bar = document.getElementById('routeBar');
+  if (!bar) return;
+  const n = selectedForRoute.size;
+  if (n === 0) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+    return;
+  }
+  bar.style.display = 'block';
+  bar.innerHTML = `
+    <button class="btn btn-primary route-btn" id="openRouteBtn">Open Route (${n} stop${n === 1 ? '' : 's'})</button>
+  `;
+  document.getElementById('openRouteBtn').addEventListener('click', () => {
+    const stops = Array.from(selectedForRoute.values());
+    const destination = stops[stops.length - 1];
+    const waypoints = stops.slice(0, -1).map(s => `${s.lat},${s.lng}`).join('|');
+    let url = `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}&travelmode=driving`;
+    if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+    window.open(url, '_blank');
+  });
+}
+
+function renderCapture(hotelId, hotels) {
+  currentHotel = hotels.find(h => h.id === hotelId);
+  capturedFile = null;
+  capturedCoords = null;
+  app.innerHTML = `
+    <button class="back-btn" id="backBtn">&larr; Back to ${esc(currentArea)}</button>
+    <div class="capture-view">
+      <h2>${esc(currentHotel.name)}</h2>
+      <div class="addr">${esc(currentHotel.address)}</div>
+      <button class="btn btn-primary" id="openCamera">Open Camera</button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" />
+      <div id="captureBody"></div>
+    </div>
+  `;
+  document.getElementById('backBtn').addEventListener('click', () => renderHotelList(currentArea));
+  document.getElementById('openCamera').addEventListener('click', () => {
+    document.getElementById('photoInput').click();
+  });
+  document.getElementById('photoInput').addEventListener('change', onPhotoSelected);
+}
+
+function onPhotoSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  capturedFile = file;
+  const body = document.getElementById('captureBody');
+  const url = URL.createObjectURL(file);
+  body.innerHTML = `
+    <img class="photo-preview" src="${url}" />
+    <div class="status-line" id="gpsStatus"><span class="spinner"></span> Getting GPS location...</div>
+  `;
+  document.getElementById('openCamera').style.display = 'none';
+
+  if (!navigator.geolocation) {
+    document.getElementById('gpsStatus').textContent = 'Geolocation not supported by this browser.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      capturedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      const status = document.getElementById('gpsStatus');
+      status.textContent = `GPS captured (accuracy ~${Math.round(pos.coords.accuracy)}m)`;
+      const body = document.getElementById('captureBody');
+      body.insertAdjacentHTML('beforeend', `
+        <button class="btn btn-primary" id="confirmBtn" style="margin-top:10px;">Confirm &amp; Save Visit</button>
+      `);
+      document.getElementById('confirmBtn').addEventListener('click', submitVisit);
+    },
+    err => {
+      document.getElementById('gpsStatus').textContent = 'Could not get GPS location: ' + err.message + '. Please enable location access and retry.';
+      const retryBtn = document.createElement('button');
+      retryBtn.className = 'btn btn-secondary';
+      retryBtn.style.marginTop = '10px';
+      retryBtn.textContent = 'Retry GPS';
+      retryBtn.addEventListener('click', () => onPhotoSelected({ target: { files: [capturedFile] } }));
+      document.getElementById('captureBody').appendChild(retryBtn);
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+async function submitVisit() {
+  const confirmBtn = document.getElementById('confirmBtn');
+  confirmBtn.disabled = true;
+  confirmBtn.innerHTML = '<span class="spinner"></span> Saving...';
+
+  const formData = new FormData();
+  formData.append('hotelId', currentHotel.id);
+  formData.append('lat', capturedCoords.lat);
+  formData.append('lng', capturedCoords.lng);
+  formData.append('photo', capturedFile);
+
+  try {
+    const res = await fetch('/api/visits', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to save');
+    const body = document.getElementById('captureBody');
+    const cls = data.status === 'Verified' ? 'verified' : 'flagged';
+    body.insertAdjacentHTML('beforeend', `
+      <div class="result-box ${cls}">
+        ${data.status === 'Verified' ? '✓ Verified' : '⚠ Flagged'} &mdash; ${data.distanceMeters}m from hotel location
+      </div>
+      <button class="btn btn-primary" id="doneBtn">Done</button>
+    `);
+    document.getElementById('doneBtn').addEventListener('click', () => renderHotelList(currentArea));
+  } catch (err) {
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = 'Confirm & Save Visit';
+    alert('Error: ' + err.message);
+  }
+}
+
+renderHome();
+</script>
