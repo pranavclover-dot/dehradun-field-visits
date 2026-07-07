@@ -2,17 +2,18 @@
   "name": "dehradun-field-visits",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js",
+  "main": "dev-server.js",
   "scripts": {
-    "start": "node server.js"
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "better-sqlite3": "^12.11.1",
+    "@supabase/supabase-js": "^2.110.1",
     "express": "^5.2.1",
-    "multer": "^2.2.0"
+    "formidable": "^3.5.4"
   }
 }

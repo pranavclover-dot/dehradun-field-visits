@@ -79,7 +79,7 @@ async function loadVisits() {
       <td>${esc(v.hotel_name)}</td>
       <td><span class="badge ${v.status === 'Verified' ? 'verified' : 'flagged'}">${esc(v.status)}</span></td>
       <td>${Math.round(v.distance_m)}m</td>
-      <td><img class="thumb" src="${v.photo_path}" data-full="${v.photo_path}" /></td>
+      <td><img class="thumb" src="${v.photo_url}" data-full="${v.photo_url}" /></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('.thumb').forEach(img => {
