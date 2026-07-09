@@ -1,0 +1,125 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Route Planner - Field Visits</title>
+<link rel="stylesheet" href="style.css" />
+
+<header>
+  <h1>Route Planner</h1>
+  <a href="index.html">Field App</a>
+</header>
+
+<main>
+  <div id="content">Loading pending hotels...</div>
+</main>
+
+<script>
+const STOPS_PER_DAY = 9;
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// Greedy nearest-neighbor chain: builds a travel-friendly order across all
+// pending hotels (not just clustering by area) so consecutive stops are
+// always geographically close, then that chain is cut into day-sized chunks.
+function buildRoute(hotels) {
+  if (!hotels.length) return [];
+  const remaining = [...hotels];
+  // Start from the hotel closest to the city center (Clock Tower) for a
+  // consistent, sensible starting point.
+  const CENTER = { lat: 30.3238, lng: 78.0322 };
+  let startIdx = 0;
+  let bestD = Infinity;
+  remaining.forEach((h, i) => {
+    const d = haversineMeters(CENTER.lat, CENTER.lng, h.lat, h.lng);
+    if (d < bestD) { bestD = d; startIdx = i; }
+  });
+  const ordered = [remaining.splice(startIdx, 1)[0]];
+  while (remaining.length) {
+    const last = ordered[ordered.length - 1];
+    let nearestIdx = 0;
+    let nearestD = Infinity;
+    remaining.forEach((h, i) => {
+      const d = haversineMeters(last.lat, last.lng, h.lat, h.lng);
+      if (d < nearestD) { nearestD = d; nearestIdx = i; }
+    });
+    ordered.push(remaining.splice(nearestIdx, 1)[0]);
+  }
+  return ordered;
+}
+
+function chunk(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+function routeUrl(stops) {
+  const destination = stops[stops.length - 1];
+  const waypoints = stops.slice(0, -1).map(s => `${s.lat},${s.lng}`).join('|');
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}&travelmode=driving`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  return url;
+}
+
+async function render() {
+  const content = document.getElementById('content');
+  const hotels = await fetch('/api/hotels').then(r => r.json());
+  const pending = hotels.filter(h => h.status === 'Pending');
+
+  if (!pending.length) {
+    content.innerHTML = `<div class="empty-state">All hotels are marked Visited &mdash; nothing left to route.</div>`;
+    return;
+  }
+
+  const ordered = buildRoute(pending);
+  const days = chunk(ordered, STOPS_PER_DAY);
+
+  content.innerHTML = `
+    <div class="route-summary">${pending.length} pending hotels &rarr; grouped into ${days.length} day${days.length === 1 ? '' : 's'} (${STOPS_PER_DAY} stops/day max)</div>
+    <div id="days"></div>
+  `;
+
+  const daysEl = document.getElementById('days');
+  daysEl.innerHTML = days.map((stops, i) => `
+    <div class="day-card">
+      <h3>Day ${i + 1}</h3>
+      <div class="day-meta">${stops.length} stop${stops.length === 1 ? '' : 's'}</div>
+      <ul class="stop-list">
+        ${stops.map((s, idx) => `
+          <li>
+            <span class="stop-num">${idx + 1}</span>
+            <span>
+              <div class="stop-name">${esc(s.name)}</div>
+              <div class="stop-area">${esc(s.area)}</div>
+            </span>
+          </li>
+        `).join('')}
+      </ul>
+      <button class="btn btn-primary route-btn" data-day="${i}">Open Route (${stops.length} stops)</button>
+    </div>
+  `).join('');
+
+  daysEl.querySelectorAll('.route-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const stops = days[Number(btn.dataset.day)];
+      window.open(routeUrl(stops), '_blank');
+    });
+  });
+}
+
+render();
+</script>
