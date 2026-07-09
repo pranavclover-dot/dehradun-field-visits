@@ -66,6 +66,17 @@
     "price": 3662
   },
   {
+    "id": "l-p-residency",
+    "name": "L P Residency",
+    "address": "Near Ballupur, Dehradun, Uttarakhand",
+    "area": "Ballupur",
+    "lat": 30.337435,
+    "lng": 78.021447,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "ramada-dehradun-chakrata-road",
     "name": "Ramada Dehradun Chakrata Road",
     "address": "Near Ballupur, Dehradun, Uttarakhand",
@@ -165,6 +176,28 @@
     "price": null
   },
   {
+    "id": "the-park-residency",
+    "name": "The Park Residency",
+    "address": "Near Clock Tower, Dehradun, Uttarakhand",
+    "area": "Clock Tower",
+    "lat": 30.325612,
+    "lng": 78.032351,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "hotel-mj-residency",
+    "name": "Hotel MJ Residency",
+    "address": "Near Dalanwala, Dehradun, Uttarakhand",
+    "area": "Dalanwala",
+    "lat": 30.318341,
+    "lng": 78.044776,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "hotel-sukoon",
     "name": "Hotel Sukoon",
     "address": "Near Dalanwala, Dehradun, Uttarakhand",
@@ -204,6 +237,28 @@
     "area": "Dalanwala",
     "lat": 30.315352,
     "lng": 78.053941,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "15-verandah",
+    "name": "15 Verandah",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.338534,
+    "lng": 78.047008,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "aashray",
+    "name": "Aashray",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.333447,
+    "lng": 78.05699,
     "homestay": true,
     "star": null,
     "price": null
@@ -264,6 +319,28 @@
     "price": null
   },
   {
+    "id": "hotel-alaya",
+    "name": "Hotel Alaya",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.333242,
+    "lng": 78.053236,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "hotel-jewels-at-rajpur-road",
+    "name": "Hotel Jewels at Rajpur Road",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.343701,
+    "lng": 78.063366,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "hotel-madhuban",
     "name": "Hotel Madhuban",
     "address": "97, Rajpur Road, Dehradun",
@@ -281,6 +358,17 @@
     "area": "Dobhalwala",
     "lat": 30.330168,
     "lng": 78.066185,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "hotel-rajpal-guest-house",
+    "name": "Hotel Rajpal Guest House",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.322804,
+    "lng": 78.06827,
     "homestay": false,
     "star": null,
     "price": null
@@ -339,6 +427,17 @@
     "homestay": true,
     "star": null,
     "price": 1496
+  },
+  {
+    "id": "stays-by-pickolo",
+    "name": "Stays By Pickolo",
+    "address": "Near Dobhalwala, Dehradun, Uttarakhand",
+    "area": "Dobhalwala",
+    "lat": 30.347195,
+    "lng": 78.038939,
+    "homestay": true,
+    "star": null,
+    "price": null
   },
   {
     "id": "the-grand-luxotica-by-dls-hotels",
@@ -473,6 +572,17 @@
     "price": null
   },
   {
+    "id": "olivia-home-stay",
+    "name": "Olivia Home Stay",
+    "address": "Near Doiwala, Dehradun, Uttarakhand",
+    "area": "Doiwala",
+    "lat": 30.186222,
+    "lng": 78.179231,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "the-tibar-homestay",
     "name": "The Tibar Homestay",
     "address": "Near Doiwala, Dehradun, Uttarakhand",
@@ -537,6 +647,17 @@
     "homestay": false,
     "star": "3",
     "price": 1297
+  },
+  {
+    "id": "yp-stays",
+    "name": "YP Stays",
+    "address": "Near EC Road, Dehradun, Uttarakhand",
+    "area": "EC Road",
+    "lat": 30.324908,
+    "lng": 78.04286,
+    "homestay": true,
+    "star": null,
+    "price": null
   },
   {
     "id": "gharonda-manor-a-home-beyond-home-best-luxury-budget-stay-near-isbt",
@@ -726,6 +847,17 @@
     "price": 1118
   },
   {
+    "id": "the-plush-homestay-best-budget-luxury-stays",
+    "name": "The Plush Homestay - Best Budget Luxury Stays",
+    "address": "Near ISBT, Dehradun, Uttarakhand",
+    "area": "ISBT",
+    "lat": 30.290184,
+    "lng": 77.99966,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "bohemian-stay",
     "name": "Bohemian Stay",
     "address": "Near Jakhan, Dehradun, Uttarakhand",
@@ -755,6 +887,17 @@
     "lat": 30.363831,
     "lng": 78.069534,
     "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "hotel-histays",
+    "name": "Hotel HiStays",
+    "address": "Near Jakhan, Dehradun, Uttarakhand",
+    "area": "Jakhan",
+    "lat": 30.366986,
+    "lng": 78.077094,
+    "homestay": true,
     "star": null,
     "price": null
   },
@@ -902,6 +1045,17 @@
     "price": null
   },
   {
+    "id": "the-location-a-penthouse",
+    "name": "The Location, A Penthouse",
+    "address": "Near Karanpur, Dehradun, Uttarakhand",
+    "area": "Karanpur",
+    "lat": 30.332402,
+    "lng": 78.039979,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "the-solitaire-express",
     "name": "The Solitaire Express",
     "address": "Near Karanpur, Dehradun, Uttarakhand",
@@ -1034,6 +1188,17 @@
     "price": null
   },
   {
+    "id": "hotel-cozykey-rajpur-road",
+    "name": "Hotel CozyKey Rajpur Road",
+    "address": "Near Malsi, Dehradun, Uttarakhand",
+    "area": "Malsi",
+    "lat": 30.381776,
+    "lng": 78.082202,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "hotel-forest-avenue-best-luxury-hotel-in-dehradun",
     "name": "Hotel Forest Avenue | Best Luxury Hotel in Dehradun",
     "address": "Near Malsi, Dehradun, Uttarakhand",
@@ -1089,6 +1254,28 @@
     "price": 1631
   },
   {
+    "id": "nesthills",
+    "name": "Nesthills",
+    "address": "Near Malsi, Dehradun, Uttarakhand",
+    "area": "Malsi",
+    "lat": 30.393313,
+    "lng": 78.066563,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "nivasa-by-nautiyals",
+    "name": "Nivasa by Nautiyals",
+    "address": "Near Malsi, Dehradun, Uttarakhand",
+    "area": "Malsi",
+    "lat": 30.388755,
+    "lng": 78.072518,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "oxygen-homestay-a-blissful-retreat-family-double-room",
     "name": "Oxygen Homestay-A Blissful Retreat - Family Double Room",
     "address": "Near Malsi, Dehradun, Uttarakhand",
@@ -1117,6 +1304,17 @@
     "area": "Malsi",
     "lat": 30.371177,
     "lng": 78.076877,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "the-aralia",
+    "name": "The Aralia",
+    "address": "Near Malsi, Dehradun, Uttarakhand",
+    "area": "Malsi",
+    "lat": 30.392041,
+    "lng": 78.074545,
     "homestay": false,
     "star": null,
     "price": null
@@ -1219,6 +1417,17 @@
     "homestay": true,
     "star": null,
     "price": 2205
+  },
+  {
+    "id": "hotel-sungrace",
+    "name": "Hotel SunGrace",
+    "address": "Near Mussoorie Road, Dehradun, Uttarakhand",
+    "area": "Mussoorie Road",
+    "lat": 30.470064,
+    "lng": 78.059324,
+    "homestay": false,
+    "star": null,
+    "price": null
   },
   {
     "id": "landour-wood-house-by-shree-shyam-hotels",
@@ -1496,6 +1705,17 @@
     "price": null
   },
   {
+    "id": "prince-home-stay",
+    "name": "Prince Home Stay",
+    "address": "Near Patel Nagar, Dehradun, Uttarakhand",
+    "area": "Patel Nagar",
+    "lat": 30.30264,
+    "lng": 78.017948,
+    "homestay": true,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "skylight-homestay",
     "name": "SKYLIGHT HOMESTAY",
     "address": "Near Patel Nagar, Dehradun, Uttarakhand",
@@ -1606,6 +1826,17 @@
     "price": 853
   },
   {
+    "id": "hotel-gems-inn",
+    "name": "Hotel Gems Inn",
+    "address": "Near Prem Nagar, Dehradun, Uttarakhand",
+    "area": "Prem Nagar",
+    "lat": 30.346832,
+    "lng": 77.955163,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
     "id": "hotel-magnet-house",
     "name": "Hotel Magnet House",
     "address": "Near Prem Nagar, Dehradun, Uttarakhand",
@@ -1637,6 +1868,17 @@
     "homestay": false,
     "star": null,
     "price": 1628
+  },
+  {
+    "id": "lp-vilas",
+    "name": "LP Vilas",
+    "address": "Near Prem Nagar, Dehradun, Uttarakhand",
+    "area": "Prem Nagar",
+    "lat": 30.345067,
+    "lng": 77.946627,
+    "homestay": true,
+    "star": null,
+    "price": null
   },
   {
     "id": "v-one-pride-dehradun",
@@ -1725,6 +1967,28 @@
     "homestay": false,
     "star": "3",
     "price": 1022
+  },
+  {
+    "id": "hotel-ganesh-guest-house",
+    "name": "Hotel Ganesh Guest House",
+    "address": "Near Race Course, Dehradun, Uttarakhand",
+    "area": "Race Course",
+    "lat": 30.305596,
+    "lng": 78.042724,
+    "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "hotel-gp-grand",
+    "name": "Hotel GP Grand",
+    "address": "Near Race Course, Dehradun, Uttarakhand",
+    "area": "Race Course",
+    "lat": 30.315828,
+    "lng": 78.034813,
+    "homestay": false,
+    "star": null,
+    "price": null
   },
   {
     "id": "hotel-o-dehradun-central-railway-junction-formerly-bhagwan-guest-house",
@@ -1833,6 +2097,17 @@
     "lat": 30.317306,
     "lng": 78.035349,
     "homestay": false,
+    "star": null,
+    "price": null
+  },
+  {
+    "id": "ghughuti-homestay",
+    "name": "Ghughuti Homestay",
+    "address": "Near Raipur, Dehradun, Uttarakhand",
+    "area": "Raipur",
+    "lat": 30.326244,
+    "lng": 78.114848,
+    "homestay": true,
     "star": null,
     "price": null
   },
