@@ -26,28 +26,94 @@ function esc(s) {
   return d.innerHTML;
 }
 
+function hotelCardHtml(h, opts = {}) {
+  return `
+    <div class="hotel-card">
+      <span class="badge ${h.status === 'Visited' ? 'visited' : 'pending'}">${h.status}</span>
+      <h3>${esc(h.name)}</h3>
+      <div class="address">${esc(h.address)}</div>
+      <div class="meta-row">
+        ${opts.showArea ? `<span class="tag tag-area">${esc(h.area)}</span>` : ''}
+        ${h.homestay ? '<span class="tag tag-homestay">Homestay</span>' : ''}
+        ${h.star ? `<span class="tag tag-star">${esc(h.star)}-star</span>` : ''}
+        ${h.price ? `<span class="tag tag-price">~₹${Number(h.price).toLocaleString('en-IN')}/night</span>` : ''}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" data-nav="${h.lat},${h.lng}">Navigate</button>
+        <button class="btn btn-primary" data-visit="${esc(h.id)}" data-visit-area="${esc(h.area)}">Mark Visited</button>
+      </div>
+    </div>
+  `;
+}
+
+function bindHotelCardActions(container, hotels) {
+  container.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${btn.dataset.nav}`, '_blank');
+    });
+  });
+  container.querySelectorAll('[data-visit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentArea = btn.dataset.visitArea;
+      renderCapture(btn.dataset.visit, hotels);
+    });
+  });
+}
+
 async function renderHome() {
   currentArea = null;
   app.innerHTML = `
-    <input class="search-box" id="areaSearch" placeholder="Search area..." />
+    <input class="search-box" id="areaSearch" placeholder="Search area or hotel name..." />
+    <div id="hotelResults"></div>
     <div class="area-grid" id="areaGrid"></div>
   `;
-  const areas = await fetch('/api/areas').then(r => r.json());
+  const [areas, allHotels] = await Promise.all([
+    fetch('/api/areas').then(r => r.json()),
+    fetch('/api/hotels').then(r => r.json()),
+  ]);
   const grid = document.getElementById('areaGrid');
+  const hotelResults = document.getElementById('hotelResults');
+
   function draw(filter) {
-    const f = (filter || '').toLowerCase();
-    const filtered = areas.filter(a => a.area.toLowerCase().includes(f));
-    grid.innerHTML = filtered.length
-      ? filtered.map(a => `
+    const f = (filter || '').trim().toLowerCase();
+
+    if (!f) {
+      hotelResults.innerHTML = '';
+      grid.style.display = 'grid';
+    } else {
+      const matchedHotels = allHotels.filter(h => h.name.toLowerCase().includes(f)).slice(0, 30);
+      if (matchedHotels.length) {
+        hotelResults.innerHTML = `
+          <div class="select-hint">${matchedHotels.length} hotel${matchedHotels.length === 1 ? '' : 's'} matching "${esc(filter)}"</div>
+          ${matchedHotels.map(h => hotelCardHtml(h, { showArea: true })).join('')}
+        `;
+        bindHotelCardActions(hotelResults, allHotels);
+      } else {
+        hotelResults.innerHTML = '';
+      }
+    }
+
+    const filteredAreas = areas.filter(a => a.area.toLowerCase().includes(f));
+    if (!f || filteredAreas.length) {
+      grid.style.display = 'grid';
+      grid.innerHTML = filteredAreas.map(a => `
           <button class="area-btn" data-area="${esc(a.area)}">
             ${esc(a.area)}
             <span class="count">${a.count} hotel${a.count === 1 ? '' : 's'}</span>
           </button>
-        `).join('')
-      : `<div class="empty-state">No areas match "${esc(filter)}"</div>`;
-    grid.querySelectorAll('.area-btn').forEach(btn => {
-      btn.addEventListener('click', () => renderHotelList(btn.dataset.area));
-    });
+        `).join('');
+      grid.querySelectorAll('.area-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderHotelList(btn.dataset.area));
+      });
+    } else {
+      grid.style.display = 'none';
+      grid.innerHTML = '';
+    }
+
+    if (f && !filteredAreas.length && !document.querySelector('#hotelResults .hotel-card')) {
+      grid.style.display = 'block';
+      grid.innerHTML = `<div class="empty-state">Nothing matches "${esc(filter)}"</div>`;
+    }
   }
   draw('');
   document.getElementById('areaSearch').addEventListener('input', e => draw(e.target.value));

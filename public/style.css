@@ -150,6 +150,7 @@ main {
 .tag-homestay { background: #e6f4ff; color: #0b5fa5; }
 .tag-star { background: #fff0e0; color: #a35a00; }
 .tag-price { background: #f0f0f0; color: #444; }
+.tag-area { background: #eef7ec; color: #1e7e34; }
 
 .btn-row {
   display: flex;
