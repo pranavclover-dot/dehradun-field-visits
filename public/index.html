@@ -229,18 +229,66 @@ function renderCapture(hotelId, hotels) {
   document.getElementById('photoInput').addEventListener('change', onPhotoSelected);
 }
 
-function onPhotoSelected(e) {
+// Phone cameras produce multi-megabyte photos that exceed Vercel's ~4.5MB
+// serverless request body limit, so downscale + re-encode before upload.
+function compressImage(file, maxDim = 1600, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round(height * (maxDim / width));
+          width = maxDim;
+        } else {
+          width = Math.round(width * (maxDim / height));
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        blob => {
+          URL.revokeObjectURL(url);
+          blob ? resolve(blob) : reject(new Error('Compression failed'));
+        },
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not load image'));
+    };
+    img.src = url;
+  });
+}
+
+async function onPhotoSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
-  capturedFile = file;
+  document.getElementById('openCamera').style.display = 'none';
   const body = document.getElementById('captureBody');
-  const url = URL.createObjectURL(file);
+  body.innerHTML = `<div class="status-line"><span class="spinner"></span> Processing photo...</div>`;
+
+  try {
+    capturedFile = await compressImage(file);
+  } catch (err) {
+    capturedFile = file; // fall back to the original if compression fails
+  }
+
+  const previewUrl = URL.createObjectURL(capturedFile);
   body.innerHTML = `
-    <img class="photo-preview" src="${url}" />
+    <img class="photo-preview" src="${previewUrl}" />
     <div class="status-line" id="gpsStatus"><span class="spinner"></span> Getting GPS location...</div>
   `;
-  document.getElementById('openCamera').style.display = 'none';
+  fetchGps();
+}
 
+function fetchGps() {
   if (!navigator.geolocation) {
     document.getElementById('gpsStatus').textContent = 'Geolocation not supported by this browser.';
     return;
@@ -262,7 +310,7 @@ function onPhotoSelected(e) {
       retryBtn.className = 'btn btn-secondary';
       retryBtn.style.marginTop = '10px';
       retryBtn.textContent = 'Retry GPS';
-      retryBtn.addEventListener('click', () => onPhotoSelected({ target: { files: [capturedFile] } }));
+      retryBtn.addEventListener('click', fetchGps);
       document.getElementById('captureBody').appendChild(retryBtn);
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
@@ -278,11 +326,16 @@ async function submitVisit() {
   formData.append('hotelId', currentHotel.id);
   formData.append('lat', capturedCoords.lat);
   formData.append('lng', capturedCoords.lng);
-  formData.append('photo', capturedFile);
+  formData.append('photo', capturedFile, 'visit.jpg');
 
   try {
     const res = await fetch('/api/visits', { method: 'POST', body: formData });
-    const data = await res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch (parseErr) {
+      throw new Error(`Server error (${res.status}). Please check your connection and try again.`);
+    }
     if (!res.ok) throw new Error(data.error || 'Failed to save');
     const body = document.getElementById('captureBody');
     const cls = data.status === 'Verified' ? 'verified' : 'flagged';
